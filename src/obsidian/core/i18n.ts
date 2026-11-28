@@ -13,6 +13,8 @@ const en = {
   "preview.text":
     "A physical highlighter never leaves a perfect rectangle. <mark>The edges are slightly irregular</mark>, " +
     "the ends are slanted, and <mark>where the pen touches down, a little more ink collects</mark>.",
+  "preview.colors.hint": "Colored highlights: put a color emoji after the opening {open}, e.g. {example}.",
+  "preview.colors.sample": "text",
 
   "setting.preview.name": "Preview",
   "setting.readingMode.name": "Reading view",
@@ -36,9 +38,7 @@ const en = {
   "setting.inkIntensity.desc": "Extra ink where the stroke starts and ends.",
 
   "heading.colors": "Highlight colors",
-  "heading.colors.desc": "Pen colors for Obsidian's colored highlights: ==🔴text==, ==🟠text==, ==🟡text==, ==🟢text==, ==🔵text==, ==🟣text==.",
   "setting.colors.reset": "Restore default colors",
-  "setting.colors.syntax.name": "Syntax",
 
   "heading.light": "Light mode",
   "setting.lightBlend.name": "Blend mode",
@@ -66,6 +66,8 @@ const de: Record<MessageKey, string> = {
   "preview.text":
     "Ein physischer Textmarker hinterlässt keine perfekte Fläche. <mark>Die Kanten sind leicht unregelmäßig</mark>, " +
     "die Enden schräg, und <mark>dort, wo der Marker ansetzt, sammelt sich etwas mehr Tinte</mark>.",
+  "preview.colors.hint": "Farbige Markierungen: Farb-Emoji hinter das öffnende {open} setzen, z. B. {example}.",
+  "preview.colors.sample": "Text",
 
   "setting.preview.name": "Vorschau",
   "setting.readingMode.name": "Leseansicht",
@@ -89,9 +91,7 @@ const de: Record<MessageKey, string> = {
   "setting.inkIntensity.desc": "Tintenansammlung am Anfang und Ende des Strichs.",
 
   "heading.colors": "Farbige Markierungen",
-  "heading.colors.desc": "Markerfarben für die farbigen Obsidian-Markierungen: ==🔴Text==, ==🟠Text==, ==🟡Text==, ==🟢Text==, ==🔵Text==, ==🟣Text==.",
   "setting.colors.reset": "Standardfarben wiederherstellen",
-  "setting.colors.syntax.name": "Syntax",
 
   "heading.light": "Light Mode",
   "setting.lightBlend.name": "Mischmodus",

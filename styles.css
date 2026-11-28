@@ -41,10 +41,20 @@ body.real-highlights-reading .real-highlights-color-emoji {
   display: none;
 }
 
-/* Vorschau in den Einstellungen */
+/* Vorschau in den Einstellungen: Kasten mit gedämpfter Erklärung darunter */
+.real-highlights-preview-box {
+  flex: 1 1 auto;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+.real-highlights-preview-hint {
+  margin-top: 6px;
+  padding: 0 4px;
+}
+
 .real-highlights-settings-preview {
   padding: 4px 16px;
-  margin-bottom: 12px;
   border: 1px solid var(--background-modifier-border);
   border-radius: var(--radius-m, 8px);
   background: var(--background-primary);

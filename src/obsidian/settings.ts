@@ -137,7 +137,6 @@ export class RealHighlightsSettingTab extends PluginSettingTab {
               .onClick(() => void this.apply({ palette: { ...DEFAULT_PALETTE } }, true)),
         ],
         items: [
-          { name: t("setting.colors.syntax.name"), desc: t("heading.colors.desc") },
           ...HIGHLIGHT_COLORS.map((color) => ({
             name: `${HIGHLIGHT_EMOJI[color]} ${i18n.highlightColor(color)}`,
             aliases: [color],
@@ -241,7 +240,8 @@ export class RealHighlightsSettingTab extends PluginSettingTab {
   private renderPreviewRow(row: HTMLElement): () => void {
     row.empty();
     row.addClass("real-highlights-preview-row");
-    const wrap = row.createDiv({ cls: "real-highlights-settings-preview markdown-rendered" });
+    const box = row.createDiv({ cls: "real-highlights-preview-box" });
+    const wrap = box.createDiv({ cls: "real-highlights-settings-preview markdown-rendered" });
     const preview = wrap.createDiv();
     appendMarkedText(preview.createEl("p"), this.t("preview.text"));
     const colorLine = preview.createEl("p");
@@ -249,6 +249,8 @@ export class RealHighlightsSettingTab extends PluginSettingTab {
       if (i > 0) colorLine.appendText(" ");
       colorLine.createEl("mark", { text: this.plugin.i18n.highlightColor(c), attr: { "data-highlight": c } });
     });
+    // Kurze Syntax-Erklärung als gedämpfte Bildunterschrift unter der Vorschau.
+    this.appendColorHint(box.createDiv({ cls: "setting-item-description real-highlights-preview-hint" }));
     this.previewEl = preview;
     // Beim (erneuten) Öffnen ist der Dialog im ersten Frame oft noch nicht in
     // seiner endgültigen Breite. Bei jeder Größenänderung neu messen, sonst
@@ -264,6 +266,17 @@ export class RealHighlightsSettingTab extends PluginSettingTab {
       observer.disconnect();
       if (this.previewEl === preview) this.previewEl = null;
     };
+  }
+
+  /** Kurze Syntax-Erklärung; Platzhalter {open}/{example} werden zu <code>. */
+  private appendColorHint(el: HTMLElement): void {
+    const example = `==${HIGHLIGHT_EMOJI.red}${this.t("preview.colors.sample")}==`;
+    const code: Record<string, string> = { open: "==", example };
+    for (const part of this.t("preview.colors.hint").split(/(\{\w+\})/)) {
+      const key = /^\{(\w+)\}$/.exec(part)?.[1];
+      if (key && key in code) el.createEl("code", { text: code[key] });
+      else if (part) el.appendText(part);
+    }
   }
 
   /** Buy-Me-a-Coffee-Banner (eingebettet, kein Netzwerkzugriff) und Version. */
