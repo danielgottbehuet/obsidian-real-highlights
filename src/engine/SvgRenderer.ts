@@ -46,7 +46,11 @@ export function renderSvg(input: RenderInput): string {
   const defs: string[] = [];
   const maskContent: string[] = [];
 
-  defs.push(`<clipPath id="${p}-c" clipPathUnits="userSpaceOnUse"><path d="${geo.outline}"/></clipPath>`);
+  // Der Umriss steht nur einmal im Dokument und wird überall per <use> referenziert
+  // (Clip, Grundfläche, Kanten, Debug) – das hält das SVG klein.
+  const outline = `href="#${p}-o"`;
+  defs.push(`<path id="${p}-o" d="${geo.outline}"/>`);
+  defs.push(`<clipPath id="${p}-c" clipPathUnits="userSpaceOnUse"><use ${outline}/></clipPath>`);
 
   // Ebene 1: Grundfläche mit Anpressdruck und Tintenansammlung.
   if (layers.base) {
@@ -57,7 +61,7 @@ export function renderSvg(input: RenderInput): string {
       `<linearGradient id="${p}-g" gradientUnits="userSpaceOnUse" x1="${fmt(geo.startX)}" y1="0" x2="${fmt(geo.endX)}" y2="0"` +
         ` gradientTransform="translate(0 ${fmt(cy)}) skewX(${fmt(-skewDeg)}) translate(0 ${fmt(-cy)})">${stops}</linearGradient>`,
     );
-    maskContent.push(`<path d="${geo.outline}" fill="url(#${p}-g)"/>`);
+    maskContent.push(`<use ${outline} fill="url(#${p}-g)"/>`);
   }
 
   const clipped: string[] = [];
@@ -65,7 +69,7 @@ export function renderSvg(input: RenderInput): string {
   // Ebene 2: Dunklere Ränder (Tinte sammelt sich an den Kanten der Keilspitze).
   for (const e of ink.edges) {
     clipped.push(
-      `<path d="${geo.outline}" fill="none" stroke="#fff" stroke-opacity="${fmt(e.opacity)}" stroke-width="${fmt(e.width)}" stroke-linejoin="round"/>`,
+      `<use ${outline} fill="none" stroke="#fff" stroke-opacity="${fmt(e.opacity)}" stroke-width="${fmt(e.width)}" stroke-linejoin="round"/>`,
     );
   }
 
@@ -96,7 +100,7 @@ export function renderSvg(input: RenderInput): string {
 
   const body = [`<rect ${rect} fill="${cfg.color}" fill-opacity="${fmt(cfg.opacity)}" mask="url(#${p}-m)"/>`];
 
-  if (debug) body.push(renderDebug(geo));
+  if (debug) body.push(renderDebug(geo, outline));
 
   return (
     `<svg xmlns="http://www.w3.org/2000/svg" width="${b.width}" height="${b.height}" viewBox="${b.x} ${b.y} ${b.width} ${b.height}"` +
@@ -105,7 +109,7 @@ export function renderSvg(input: RenderInput): string {
   );
 }
 
-function renderDebug(geo: StrokeGeometry): string {
+function renderDebug(geo: StrokeGeometry, outline: string): string {
   const r = Math.max(0.8, geo.strokeHeight * 0.04);
   const pts = [...geo.top, ...geo.bottom]
     .map((pt) => `<circle cx="${fmt(pt.x)}" cy="${fmt(pt.y)}" r="${fmt(r)}"/>`)
@@ -118,7 +122,7 @@ function renderDebug(geo: StrokeGeometry): string {
   }
   return (
     `<g class="rm-debug" style="mix-blend-mode:normal">` +
-    `<path d="${geo.outline}" fill="none" stroke="#e0245e" stroke-width="0.75"/>` +
+    `<use ${outline} fill="none" stroke="#e0245e" stroke-width="0.75"/>` +
     `<path d="${center}" fill="none" stroke="#1d7fd8" stroke-width="0.75" stroke-dasharray="3 2"/>` +
     `<g fill="#1d7fd8">${pts}</g>` +
     `<line x1="${fmt(geo.startX)}" x2="${fmt(geo.startX)}" y1="${fmt(geo.bounds.y)}" y2="${fmt(geo.bounds.y + geo.bounds.height)}" stroke="#16a34a" stroke-width="0.75"/>` +

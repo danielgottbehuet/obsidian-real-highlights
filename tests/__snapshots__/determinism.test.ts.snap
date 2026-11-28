@@ -1,3 +1,3 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`Determinismus der Engine > Referenz-Snapshot: Neustart/Neuimport verändert keine Markierung 1`] = `"4a78d571"`;
+exports[`Determinismus der Engine > Referenz-Snapshot: Neustart/Neuimport verändert keine Markierung 1`] = `"ce5c0e0"`;

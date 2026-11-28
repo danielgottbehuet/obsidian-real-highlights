@@ -80,7 +80,7 @@ Position im Dokument und umgebender Text fließen nicht ein. Geometrie hängt ab
 
 ### SVG-IDs
 
-Jeder Strich nutzt IDs `${idPrefix}-c|g|f|m` (Clip, Gradient, Filter, Maske). Ohne `idPrefix` wird `rm-${cacheKey}` verwendet. Integrationen sollten ein instanzeindeutiges Präfix übergeben (im Playground `rm{overlay}-{mark}-{line}`), damit identische Markierungen im selben Dokument nicht kollidieren. `RenderCache` speichert SVGs mit Platzhalter-ID und setzt beim Abruf das echte Präfix ein.
+Jeder Strich nutzt IDs `${idPrefix}-o|c|g|f|m` (Umriss, Clip, Gradient, Filter, Maske). Der Umriss steht nur einmal in `<defs>` und wird per `<use>` referenziert. Ohne `idPrefix` wird `rm-${cacheKey}` verwendet. Integrationen sollten ein instanzeindeutiges Präfix übergeben (im Playground `rm{overlay}-{mark}-{line}`), damit identische Markierungen im selben Dokument nicht kollidieren. `RenderCache` speichert SVGs mit Platzhalter-ID und setzt beim Abruf das echte Präfix ein.
 
 ## Integrationsschicht
 

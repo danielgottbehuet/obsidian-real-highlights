@@ -6,7 +6,7 @@
  * niemals zu ungültigen SVG-Geometrien führen.
  */
 
-export const ALGORITHM_VERSION = "1.0.0";
+export const ALGORITHM_VERSION = "1.0.1";
 
 export type BlendMode = "multiply" | "normal" | "screen" | "darken" | "lighten";
 

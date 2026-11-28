@@ -1,6 +1,6 @@
 # Rendering-Verfahren
 
-Algorithmusversion: **1.0.0** (`ALGORITHM_VERSION` in `src/engine/MarkerOptions.ts`).
+Algorithmusversion: **1.0.1** (`ALGORITHM_VERSION` in `src/engine/MarkerOptions.ts`).
 
 ## Koordinaten und Maßstab
 
