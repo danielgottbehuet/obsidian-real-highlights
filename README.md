@@ -1,4 +1,9 @@
-# Real Highlights
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/danielgottbehuet/obsidian-real-highlights/main/docs/images/real-highlights-logo-light-text.svg">
+    <img src="https://raw.githubusercontent.com/danielgottbehuet/obsidian-real-highlights/main/docs/images/real-highlights-logo-dark-text.svg" alt="Real Highlights" width="420">
+  </picture>
+</h1>
 
 Turn your Obsidian `==highlights==` into realistic highlighter pen strokes – with organic edges, slanted chisel tips, ink texture and a little extra ink where the pen touches down.
 
