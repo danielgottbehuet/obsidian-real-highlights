@@ -89,6 +89,7 @@ Obsidians Doku nennt keine Mindestversion für farbige Markierungen. Getestet: *
 - **Seeds bei Links**: Reading Mode nutzt den angezeigten Text (`[[Ziel|Alias]]` → „Alias“), Live Preview den sichtbaren Editortext. Bei Links, deren Anzeige sich zwischen den Modi unterscheidet, können die Striche voneinander abweichen.
 - **Mehrzeilige Highlights im Quelltext** (`==` über einen harten Zeilenumbruch): Im Reading Mode funktioniert das, im Live Preview hängt es davon ab, wie Obsidian die Zeilen auszeichnet.
 - **Isolierte Bezugscontainer**: `multiply` wirkt im Reading Mode innerhalb der Sektion. Auf farbigen Theme-Hintergründen entspricht das Ergebnis annähernd normaler Transparenz.
+- **PDF-Export zeigt die native Markierung**: Obsidian rendert den Export in einem versteckten Fenster (1024 px breit) und erzeugt die PDF danach in Seitenbreite. Die Striche würden neben dem neu umbrochenen Text liegen. Per `@media print` werden sie deshalb ausgeblendet, und es gilt Obsidians eigene Markierung (geprüft in 1.15.1: PDF identisch zum Export ohne Plugin).
 - **Mobile**: Das Manifest erlaubt Mobile (`isDesktopOnly: false`), getestet ist es dort nicht.
 - **Live Preview ohne Farbunterstützung** (z. B. 1.13.7): Das Farb-Emoji bleibt sichtbar. Es auszublenden, würde eigene Editor-Decorations erfordern, und darauf verzichtet das Plugin bewusst. Mit Farbunterstützung (1.15.1) blendet Obsidian es selbst aus.
 - **Nicht im MVP**: individuelles Preset/Seed pro Markierung (erweiterte Syntax), schwebende Werkzeugleiste.
