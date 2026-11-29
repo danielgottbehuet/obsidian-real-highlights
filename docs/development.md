@@ -32,7 +32,7 @@ Grund für die Trennung: Obsidians Community-Scanner prüft jeden Quellcode im P
 
 ## Engine (Paket real-highlights)
 
-Engine, Zeilenmessung, Render-Cache und die Strich-Ebene (`renderMarks`) liegen im Paket [real-highlights](https://github.com/danielgottbehuet/real-highlights) (lokal: `~/Development/JavaScript/real-highlights`). Das Plugin bindet es als Abhängigkeit ein, festgelegt auf einen Release-Tag:
+Engine, Zeilenmessung, Render-Cache und die Strich-Ebene (`renderMarks`) liegen im Paket [real-highlights](https://github.com/danielgottbehuet/real-highlights) (lokal im selben Projektordner: `../real-highlights`). Das Plugin bindet es als Abhängigkeit ein, festgelegt auf einen Release-Tag:
 
 ```json
 "real-highlights": "github:danielgottbehuet/real-highlights#<tag>"
@@ -42,7 +42,7 @@ Engine, Zeilenmessung, Render-Cache und die Strich-Ebene (`renderMarks`) liegen 
 - **Importe:** DOM-freie Engine aus `real-highlights/engine`, Cache, Messung und `renderMarks` aus `real-highlights`.
 - **Obsidian-Eigenheiten** bleiben im Plugin: `core/markLayer.ts` ruft `renderMarks` mit Callouts als eigenen Bezugscontainern und dem Seed-Text ohne Farb-Emoji auf.
 - **Engine-Änderung:** im Paket umsetzen und taggen, dann hier den Tag anheben (`npm install`), testen und ein Plugin-Release erstellen. Ändert sich die Ausgabe der Engine (`ALGORITHM_VERSION`), ändern sich die Striche aller Nutzer.
-- **Gleichzeitig an Paket und Plugin arbeiten:** `npm link ../../JavaScript/real-highlights` (im Paket vorher `npm run build`). Einen `file:`-Pfad nicht committen, sonst findet die CI das Paket nicht.
+- **Gleichzeitig an Paket und Plugin arbeiten:** `npm link ../real-highlights` (im Paket vorher `npm run build`). Einen `file:`-Pfad nicht committen, sonst findet die CI das Paket nicht.
 
 Engine-Doku (Module, Rendering-Verfahren, Parameter, Entscheidungen): `docs/architecture.md` und `docs/rendering.md` im Paket. Plugin-Doku: [docs/obsidian.md](obsidian.md).
 
