@@ -32,6 +32,6 @@
   },
   "license": "MIT",
   "dependencies": {
-    "real-highlights": "github:danielgottbehuet/real-highlights#0.1.0"
+    "real-highlights": "0.1.0"
   }
 }
