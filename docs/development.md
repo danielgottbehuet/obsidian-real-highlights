@@ -35,7 +35,7 @@ Grund für die Trennung: Obsidians Community-Scanner prüft jeden Quellcode im P
 Engine, Zeilenmessung, Render-Cache und die Strich-Ebene (`renderMarks`) liegen im Paket [real-highlights](https://github.com/danielgottbehuet/real-highlights) (lokal im selben Projektordner: `../real-highlights`). Das Plugin bindet es aus npm ein, auf eine exakte Version festgelegt (ohne `^`, damit eine neue Engine nur bewusst übernommen wird):
 
 ```json
-"real-highlights": "0.1.0"
+"real-highlights": "0.1.1"
 ```
 
 - **Beim Build** bündelt esbuild das Paket in `main.js`. In Obsidian wird nichts nachgeladen; das Release enthält wie bisher nur `main.js`, `manifest.json` und `styles.css`.
