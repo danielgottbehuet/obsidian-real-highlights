@@ -1,8 +1,8 @@
 {
-  "name": "real-highlights",
+  "name": "obsidian-real-highlights",
   "version": "0.2.0",
   "private": true,
-  "description": "Realistische, deterministische Textmarker-Darstellung (Rendering-Engine + Playground)",
+  "description": "Obsidian-Plugin Real Highlights (Engine: Paket real-highlights)",
   "type": "module",
   "scripts": {
     "build": "tsc --noEmit && node esbuild.config.mjs",
@@ -30,5 +30,8 @@
     "vite": "^8.3.8",
     "vitest": "^5.1.2"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "real-highlights": "github:danielgottbehuet/real-highlights#0.1.0"
+  }
 }

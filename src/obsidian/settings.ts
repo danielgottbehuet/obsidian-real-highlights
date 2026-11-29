@@ -1,7 +1,7 @@
 import type { App, SettingDefinitionItem } from "obsidian";
 import { PluginSettingTab } from "obsidian";
-import type { BlendMode, PresetId } from "../engine";
-import { MARKER_COLORS, MARKER_PRESETS } from "../engine";
+import type { BlendMode, PresetId } from "real-highlights/engine";
+import { MARKER_COLORS, MARKER_PRESETS } from "real-highlights/engine";
 import type { HighlightColor } from "./core/highlightColors";
 import { DEFAULT_PALETTE, HIGHLIGHT_COLORS, HIGHLIGHT_EMOJI, isHighlightColor, markColor } from "./core/highlightColors";
 import type { MessageKey } from "./core/i18n";

@@ -15,9 +15,9 @@
 import { StateEffect } from "@codemirror/state";
 import type { EditorView, LayerMarker, ViewUpdate } from "@codemirror/view";
 import { layer } from "@codemirror/view";
-import type { MarkerConfig } from "../../engine";
-import type { RenderCache } from "../../shared/RenderCache";
-import { mergeLineRects } from "../../shared/TextMeasurement";
+import type { MarkerConfig } from "real-highlights/engine";
+import type { RenderCache } from "real-highlights";
+import { mergeLineRects } from "real-highlights";
 import type { HighlightColor } from "../core/highlightColors";
 import { setMarkup } from "../core/markup";
 import { collectHighlightRuns, rangeForRun } from "./highlightDom";

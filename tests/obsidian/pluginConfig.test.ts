@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { presetConfig } from "../../src/engine";
+import { presetConfig } from "real-highlights/engine";
 import {
   DEFAULT_SETTINGS,
   presetSettingValues,

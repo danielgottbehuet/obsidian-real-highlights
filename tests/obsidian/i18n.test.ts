@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createTranslator, resolveLanguage } from "../../src/obsidian/core/i18n";
 import { HIGHLIGHT_COLORS } from "../../src/obsidian/core/highlightColors";
-import { MARKER_COLORS } from "../../src/engine";
+import { MARKER_COLORS } from "real-highlights/engine";
 
 describe("Übersetzungen", () => {
   it("Sprache folgt Obsidian: Deutsch bei de*, sonst Englisch", () => {

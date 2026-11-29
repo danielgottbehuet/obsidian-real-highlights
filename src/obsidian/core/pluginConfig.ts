@@ -2,8 +2,8 @@
  * Plugin-Einstellungen und deren Abbildung auf die Engine-Konfiguration.
  * Bewusst ohne Abhängigkeit zu "obsidian", damit testbar.
  */
-import type { BlendMode, MarkerConfig, PresetId, Theme } from "../../engine";
-import { MARKER_PRESETS, adaptConfigForTheme, clamp, normalizeColor, presetConfig } from "../../engine";
+import type { BlendMode, MarkerConfig, PresetId, Theme } from "real-highlights/engine";
+import { MARKER_PRESETS, adaptConfigForTheme, clamp, normalizeColor, presetConfig } from "real-highlights/engine";
 import type { HighlightColor } from "./highlightColors";
 import { DEFAULT_PALETTE, HIGHLIGHT_COLORS } from "./highlightColors";
 

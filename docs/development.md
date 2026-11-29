@@ -2,7 +2,7 @@
 
 *(Arbeitstitel: RealMarker)*
 
-Realistische, deterministisch generierte Textmarker-Striche als SVG: Rendering-Engine (Phase 1) und Obsidian-Plugin (Phase 2). Playground und Website liegen im Repo [real-highlights-site](https://github.com/danielgottbehuet/real-highlights-site).
+Obsidian-Plugin für realistische, deterministisch generierte Textmarker-Striche. Die Rendering-Engine liegt im Paket [real-highlights](https://github.com/danielgottbehuet/real-highlights), Playground und Website im Repo [real-highlights-site](https://github.com/danielgottbehuet/real-highlights-site).
 
 Die vollständige Spezifikation steht in [PROJECT.md](../PROJECT.md).
 
@@ -26,46 +26,39 @@ npm run build       # Typecheck + Plugin-Build nach dist/obsidian
 
 ## Website und Playground
 
-Landingpage, Playground und Stroke Lab liegen im eigenen Repo [real-highlights-site](https://github.com/danielgottbehuet/real-highlights-site) (https://danielgottbehuet.github.io/real-highlights-site/). Sie binden die Engine dieses Repos als Abhängigkeit ein, festgelegt auf einen Release-Tag (`"real-highlights": "github:danielgottbehuet/obsidian-real-highlights#<tag>"`). Nach einer Engine-Änderung dort den Tag anheben.
+Landingpage, Playground und Stroke Lab liegen im eigenen Repo [real-highlights-site](https://github.com/danielgottbehuet/real-highlights-site) (https://danielgottbehuet.github.io/real-highlights-site/). Sie binden die Engine wie das Plugin über das Paket `real-highlights` ein.
 
 Grund für die Trennung: Obsidians Community-Scanner prüft jeden Quellcode im Plugin-Repo. Website und Playground sind Browser-Seiten, für die Obsidians Plugin-Regeln (`activeDocument`, `createEl` …) nicht gelten.
 
-## Engine verwenden
+## Engine (Paket real-highlights)
 
-Die Engine (`src/engine`) hat keine Abhängigkeiten zu DOM, Obsidian oder Oberfläche:
+Engine, Zeilenmessung, Render-Cache und die Strich-Ebene (`renderMarks`) liegen im Paket [real-highlights](https://github.com/danielgottbehuet/real-highlights) (lokal: `~/Development/JavaScript/real-highlights`). Das Plugin bindet es als Abhängigkeit ein, festgelegt auf einen Release-Tag:
 
-```ts
-import { generateMarker, presetConfig } from "./src/engine";
-
-const result = generateMarker({
-  text: "markierter Text",   // bestimmt den Seed
-  width: 182.4,              // gemessene Breite der Zeile (px)
-  height: 24,                // gemessene Höhe der Zeile (px)
-  ...presetConfig("classic", "#ffe81a"),
-  lineIndex: 0,
-  idPrefix: "rm-42-0",       // eindeutige SVG-IDs im Dokument
-});
-
-// result.svg an Position (zeileX + result.offsetX, zeileY + result.offsetY) hinter den Text legen.
+```json
+"real-highlights": "github:danielgottbehuet/real-highlights#<tag>"
 ```
 
-Details: [docs/architecture.md](architecture.md) (Module, Schnittstellen, Integration), [docs/rendering.md](rendering.md) (Rendering-Verfahren, Parameter, Entscheidungen, bekannte Einschränkungen) und [docs/obsidian.md](obsidian.md) (Plugin, Installation, Integration).
+- **Beim Build** bündelt esbuild das Paket in `main.js`. In Obsidian wird nichts nachgeladen; das Release enthält wie bisher nur `main.js`, `manifest.json` und `styles.css`.
+- **Importe:** DOM-freie Engine aus `real-highlights/engine`, Cache, Messung und `renderMarks` aus `real-highlights`.
+- **Obsidian-Eigenheiten** bleiben im Plugin: `core/markLayer.ts` ruft `renderMarks` mit Callouts als eigenen Bezugscontainern und dem Seed-Text ohne Farb-Emoji auf.
+- **Engine-Änderung:** im Paket umsetzen und taggen, dann hier den Tag anheben (`npm install`), testen und ein Plugin-Release erstellen. Ändert sich die Ausgabe der Engine (`ALGORITHM_VERSION`), ändern sich die Striche aller Nutzer.
+- **Gleichzeitig an Paket und Plugin arbeiten:** `npm link ../../JavaScript/real-highlights` (im Paket vorher `npm run build`). Einen `file:`-Pfad nicht committen, sonst findet die CI das Paket nicht.
+
+Engine-Doku (Module, Rendering-Verfahren, Parameter, Entscheidungen): `docs/architecture.md` und `docs/rendering.md` im Paket. Plugin-Doku: [docs/obsidian.md](obsidian.md).
 
 ## Projektstruktur
 
 ```text
-src/engine/        DOM-unabhängige Rendering-Engine (Kern für Phase 2)
-src/shared/        Integrationsschicht: TextMeasurement (DOM), RenderCache (LRU)
 src/obsidian/      Obsidian-Plugin „Real Highlights“ (main.ts, settings.ts, core/, integrations/)
 styles.css         Plugin-Stylesheet (wie manifest.json im Hauptordner)
 manifest.json      Plugin-Manifest (ID real-highlights), dazu versions.json
 test-vault/        Demo-Vault zum Testen des Plugins
-tests/             Vitest: Determinismus, Geometrie, Noise, Renderer, Plugin (tests/obsidian);
+tests/             Vitest: Plugin-Logik (tests/obsidian);
                    CodeMirror-Testaufbau in tests/harness
-docs/              Architektur- und Rendering-Dokumentation
+docs/              Plugin-Dokumentation (obsidian.md)
 ```
 
 ## Status
 
-- **Phase 1** (Engine + Playground): abgeschlossen, visuell freigegeben.
+- **Phase 1** (Engine + Playground): abgeschlossen, visuell freigegeben. Die Engine ist seit Plugin 0.2.x ein eigenes Paket.
 - **Phase 2** (Obsidian-Plugin): Reading Mode, Live Preview, Einstellungen und Befehle umgesetzt und in Obsidian 1.13.7 und 1.15.1 geprüft – siehe [docs/obsidian.md](obsidian.md).

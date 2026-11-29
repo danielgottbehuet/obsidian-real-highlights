@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { generateMarker } from "../../src/engine";
+import { generateMarker } from "real-highlights/engine";
 import {
   DEFAULT_PALETTE,
   HIGHLIGHT_COLORS,

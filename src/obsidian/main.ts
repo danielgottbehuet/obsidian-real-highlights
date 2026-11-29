@@ -1,8 +1,8 @@
 import type { EditorView } from "@codemirror/view";
 import type { Editor, Menu } from "obsidian";
 import { MarkdownView, Plugin, editorLivePreviewField, getLanguage } from "obsidian";
-import type { MarkerConfig } from "../engine";
-import { RenderCache } from "../shared/RenderCache";
+import type { MarkerConfig } from "real-highlights/engine";
+import { RenderCache } from "real-highlights";
 import type { RealHighlightsSettings } from "./core/pluginConfig";
 import { currentTheme, sanitizeSettings, settingsToConfig, toggleAllModes } from "./core/pluginConfig";
 import type { HighlightColor } from "./core/highlightColors";

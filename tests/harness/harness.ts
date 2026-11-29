@@ -9,7 +9,7 @@ import "../setup/obsidianDom";
 import { EditorState, RangeSetBuilder } from "@codemirror/state";
 import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate } from "@codemirror/view";
 import "../../styles.css";
-import { RenderCache } from "../../src/shared/RenderCache";
+import { RenderCache } from "real-highlights";
 import { renderMarks } from "../../src/obsidian/core/markLayer";
 import { DEFAULT_SETTINGS, currentTheme, settingsToConfig } from "../../src/obsidian/core/pluginConfig";
 import { leadingColorEmoji, markColor } from "../../src/obsidian/core/highlightColors";

@@ -8,10 +8,10 @@
  */
 import type { MarkdownPostProcessorContext } from "obsidian";
 import { MarkdownRenderChild } from "obsidian";
-import type { MarkerConfig } from "../../engine";
+import type { MarkerConfig } from "real-highlights/engine";
 import type { HighlightColor } from "../core/highlightColors";
 import { markColor } from "../core/highlightColors";
-import type { RenderCache } from "../../shared/RenderCache";
+import type { RenderCache } from "real-highlights";
 import { LAYER_CLASS, ROOT_CLASS, clearLayer, nextInstanceId, renderMarks, wrapColorEmoji } from "../core/markLayer";
 
 export interface ReadingModeHost {
