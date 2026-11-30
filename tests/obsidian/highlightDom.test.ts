@@ -43,6 +43,29 @@ describe("Highlight-Erkennung im Live Preview", () => {
     expect(collectHighlightRuns(dom(`<div class="cm-line">nur Text</div>`))).toEqual([]);
   });
 
+  describe("Inline-Code am Rand der Markierung", () => {
+    const C = (t: string) => H(t, " cm-inline-code");
+
+    it("misst Code am Anfang und Ende ab der Kante des Code-Spans", () => {
+      const root = dom(`<div class="cm-line">${C("enumerate()")}${H(" zählt ")}${C("nonlocal")}</div>`);
+      const [run] = collectHighlightRuns(root);
+      const range = rangeForRun(run);
+      const line = root.firstElementChild!;
+      expect(range.startContainer).toBe(line);
+      expect(range.startOffset).toBe(0);
+      expect(range.endContainer).toBe(line);
+      expect(range.endOffset).toBe(3);
+      expect(range.toString()).toBe("enumerate() zählt nonlocal");
+    });
+
+    it("bleibt beim Text, wenn kein Code am Rand steht", () => {
+      const root = dom(`<div class="cm-line">${H("a ")}${C("x")}${H(" b")}</div>`);
+      const range = rangeForRun(collectHighlightRuns(root)[0]);
+      expect(range.startContainer.nodeType).toBe(3);
+      expect(range.endContainer.nodeType).toBe(3);
+    });
+  });
+
   describe("Widgets in der Markierung (Formeln)", () => {
     // Wie Obsidian 1.15.1 für ==🟠Laufzeit $O(n)$==: Formel als Widget ohne cm-highlight.
     const HIDDEN = `<img class="cm-widgetBuffer"><span contenteditable="false"></span><img class="cm-widgetBuffer">`;

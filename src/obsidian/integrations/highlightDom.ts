@@ -117,13 +117,31 @@ export function collectHighlightRuns(root: Element, widgetInHighlight?: WidgetIn
   return runs;
 }
 
+const INLINE_CODE = "cm-inline-code";
+
+/**
+ * Inline-Code-Span, dessen Text vollständig ab dem Anfang (bzw. bis zum Ende)
+ * in der Markierung liegt. Dann zählt der ganze Span samt Innenabstand mit,
+ * wie im Reading Mode, wo das <code>-Element vollständig in der Range liegt.
+ */
+function codeSpanAtEdge(node: Text, offset: number, edge: "start" | "end"): Element | null {
+  const el = node.parentElement;
+  if (!el?.classList.contains(INLINE_CODE)) return null;
+  if (edge === "start") return offset === 0 && el.firstChild === node ? el : null;
+  return el.lastChild === node ? el : null;
+}
+
 /** DOM-Range über den sichtbaren Text einer Markierung. */
 export function rangeForRun(run: HighlightRun): Range {
   const { startNode, endNode } = run;
   const range = (startNode.ownerDocument ?? (startNode as Document)).createRange();
-  if (startNode.nodeType === 3) range.setStart(startNode, run.startOffset);
-  else range.setStartBefore(startNode);
-  if (endNode.nodeType === 3) range.setEnd(endNode, (endNode as Text).data.length);
-  else range.setEndAfter(endNode);
+  const startCode = startNode.nodeType === 3 ? codeSpanAtEdge(startNode as Text, run.startOffset, "start") : null;
+  if (startNode.nodeType !== 3) range.setStartBefore(startNode);
+  else if (startCode) range.setStartBefore(startCode);
+  else range.setStart(startNode, run.startOffset);
+  const endCode = endNode.nodeType === 3 ? codeSpanAtEdge(endNode as Text, 0, "end") : null;
+  if (endNode.nodeType !== 3) range.setEndAfter(endNode);
+  else if (endCode) range.setEndAfter(endCode);
+  else range.setEnd(endNode, (endNode as Text).data.length);
   return range;
 }
