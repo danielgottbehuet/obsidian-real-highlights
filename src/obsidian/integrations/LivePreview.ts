@@ -12,6 +12,7 @@
  * Diese Datei importiert bewusst nichts aus "obsidian", damit sie in einem
  * eigenständigen CodeMirror-Testaufbau geprüft werden kann.
  */
+import { syntaxTree } from "@codemirror/language";
 import { StateEffect } from "@codemirror/state";
 import type { EditorView, LayerMarker, ViewUpdate } from "@codemirror/view";
 import { layer } from "@codemirror/view";
@@ -89,6 +90,20 @@ function layerBase(view: EditorView): { left: number; top: number } {
   };
 }
 
+/**
+ * Liegt ein Widget (z. B. eine gerenderte Formel) innerhalb von `==…==`?
+ * Obsidians Tokennamen enthalten dann "highlight" (z. B. `highlight_math_variable-2`).
+ */
+function widgetInHighlight(view: EditorView, widget: HTMLElement): boolean {
+  let pos: number;
+  try {
+    pos = view.posAtDOM(widget);
+  } catch {
+    return false;
+  }
+  return syntaxTree(view.state).resolveInner(pos, 1).name.split("_").includes("highlight");
+}
+
 export function buildMarkers(view: EditorView, ctx: LivePreviewContext): StrokeMarker[] {
   if (!ctx.config(view, null)) return [];
   const base = layerBase(view);
@@ -96,7 +111,7 @@ export function buildMarkers(view: EditorView, ctx: LivePreviewContext): StrokeM
   const seen = new Map<string, number>();
   const vid = viewId(view);
 
-  for (const run of collectHighlightRuns(view.contentDOM)) {
+  for (const run of collectHighlightRuns(view.contentDOM, (w) => widgetInHighlight(view, w))) {
     const config = ctx.config(view, run.color);
     if (!config) continue;
     const rects = Array.from(rangeForRun(run).getClientRects()).map((r) => ({

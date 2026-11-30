@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
-import { collectHighlightRuns } from "../../src/obsidian/integrations/highlightDom";
+import { collectHighlightRuns, rangeForRun } from "../../src/obsidian/integrations/highlightDom";
 
 function dom(html: string): HTMLElement {
   const el = document.createElement("div");
@@ -35,11 +35,42 @@ describe("Highlight-Erkennung im Live Preview", () => {
     const runs = collectHighlightRuns(root);
     expect(runs).toHaveLength(1);
     expect(runs[0].text).toBe("Anfang kursiv Ende");
-    expect(runs[0].startNode.data).toBe("Anfang ");
-    expect(runs[0].endNode.data).toBe(" Ende");
+    expect(runs[0].startNode.textContent).toBe("Anfang ");
+    expect(runs[0].endNode.textContent).toBe(" Ende");
   });
 
   it("liefert nichts ohne Markierungen", () => {
     expect(collectHighlightRuns(dom(`<div class="cm-line">nur Text</div>`))).toEqual([]);
+  });
+
+  describe("Widgets in der Markierung (Formeln)", () => {
+    // Wie Obsidian 1.15.1 für ==🟠Laufzeit $O(n)$==: Formel als Widget ohne cm-highlight.
+    const HIDDEN = `<img class="cm-widgetBuffer"><span contenteditable="false"></span><img class="cm-widgetBuffer">`;
+    const MATH = `<span class="math" contenteditable="false"><mjx-container><mjx-c>𝑂</mjx-c><mjx-c>(</mjx-c><mjx-c>𝑛</mjx-c><mjx-c>)</mjx-c></mjx-container></span>`;
+    const inHl = (w: HTMLElement) => w.classList.contains("math");
+
+    it("nimmt ein Widget am Ende in die Markierung auf", () => {
+      const root = dom(`<div class="cm-line">${HIDDEN}${H("Laufzeit ", " cm-highlight-orange")}${MATH}${HIDDEN}</div>`);
+      const runs = collectHighlightRuns(root, inHl);
+      expect(runs).toHaveLength(1);
+      expect(runs[0].text).toBe("Laufzeit 𝑂(𝑛)");
+      expect(runs[0].color).toBe("orange");
+      const range = rangeForRun(runs[0]);
+      expect(range.endContainer).toBe(root.firstElementChild);
+      expect(range.toString()).toBe("Laufzeit 𝑂(𝑛)");
+    });
+
+    it("nimmt ein Widget am Anfang auf und übernimmt die Farbe des folgenden Texts", () => {
+      const root = dom(`<div class="cm-line">${MATH}${H(" ist linear", " cm-highlight-orange")}</div>`);
+      const runs = collectHighlightRuns(root, inHl);
+      expect(runs.map((r) => [r.text, r.color])).toEqual([["𝑂(𝑛) ist linear", "orange"]]);
+      expect(rangeForRun(runs[0]).toString()).toBe("𝑂(𝑛) ist linear");
+    });
+
+    it("Widget außerhalb der Markierung beendet sie weiterhin", () => {
+      const root = dom(`<div class="cm-line">${H("a")}${MATH}</div>`);
+      expect(collectHighlightRuns(root, () => false).map((r) => r.text)).toEqual(["a"]);
+      expect(collectHighlightRuns(root).map((r) => r.text)).toEqual(["a"]);
+    });
   });
 });

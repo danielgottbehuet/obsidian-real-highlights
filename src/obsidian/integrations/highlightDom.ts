@@ -9,6 +9,11 @@
  * Versionen ohne Farbunterstützung (getestet: 1.13.7) zeigen das Farb-Emoji als
  * Text; es wird dann aus Text und Strich herausgenommen.
  *
+ * Widgets innerhalb einer Markierung (z. B. Formeln `==… $O(n)$==`) rendert
+ * Obsidian ohne `cm-highlight`. Ob ein Widget zur Markierung gehört, entscheidet
+ * deshalb der optionale Rückruf `widgetInHighlight` (im Plugin über den
+ * Syntaxbaum); das Widget wird dann als Ganzes Teil des Laufs.
+ *
  * Wir werten das gerenderte DOM aus (statt den Parser nachzubauen) und
  * ignorieren Formatierungszeichen. Dadurch ist der Text – und damit der Seed –
  * identisch zum Reading Mode und bleibt beim Bearbeiten stabil.
@@ -21,36 +26,60 @@ export interface HighlightRun {
   text: string;
   /** Obsidian-Highlight-Farbe oder null für die Standardfarbe. */
   color: HighlightColor | null;
-  startNode: Text;
+  /** Erster Textknoten oder ein Widget-Element am Anfang der Markierung. */
+  startNode: Node;
   /** Versatz im ersten Textknoten (z. B. hinter einem sichtbaren Farb-Emoji). */
   startOffset: number;
-  endNode: Text;
+  /** Letzter Textknoten oder ein Widget-Element am Ende der Markierung. */
+  endNode: Node;
 }
+
+/** Entscheidet, ob ein Widget (contenteditable=false) innerhalb einer Markierung liegt. */
+export type WidgetInHighlight = (widget: HTMLElement) => boolean;
 
 const HIGHLIGHT = "cm-highlight";
 const FORMATTING = "cm-formatting";
 const FORMATTING_HIGHLIGHT = "cm-formatting-highlight";
+const WIDGET = '[contenteditable="false"]';
 
-export function collectHighlightRuns(root: Element): HighlightRun[] {
+export function collectHighlightRuns(root: Element, widgetInHighlight?: WidgetInHighlight): HighlightRun[] {
   const doc = root.ownerDocument;
   const walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
   const runs: HighlightRun[] = [];
   let cur: HighlightRun | null = null;
   /** Farbe aus einem bereits gesehenen, sichtbaren Emoji, bevor Inhalt folgt. */
   let pendingColor: HighlightColor | null = null;
+  /** Lauf beginnt mit einem Widget: Farbe kommt vom ersten folgenden Highlight-Span. */
+  let colorOpen = false;
+  /** Bereits vollständig übernommenes Widget; seine Textknoten werden übersprungen. */
+  let widgetDone: Element | null = null;
 
   const close = () => {
     if (cur && cur.text.length > 0) runs.push(cur);
     cur = null;
     pendingColor = null;
+    colorOpen = false;
   };
 
   for (let node = walker.nextNode() as Text | null; node; node = walker.nextNode() as Text | null) {
     if (!node.data) continue;
     const el = node.parentElement;
     if (!el) continue;
+    if (widgetDone?.contains(node)) continue;
     const hl = el.closest(`.${HIGHLIGHT}`);
     if (!hl || !root.contains(hl)) {
+      const widget = widgetInHighlight ? el.closest<HTMLElement>(WIDGET) : null;
+      if (widget && widget !== root && root.contains(widget) && widgetInHighlight?.(widget)) {
+        // Widget innerhalb der Markierung (z. B. Formel): als Ganzes übernehmen.
+        widgetDone = widget;
+        if (!cur) {
+          cur = { text: "", color: pendingColor, startNode: widget, startOffset: 0, endNode: widget };
+          colorOpen = pendingColor === null;
+        }
+        cur.text += widget.textContent ?? "";
+        cur.endNode = widget;
+        continue;
+      }
       // Normaler Text beendet eine Markierung.
       close();
       continue;
@@ -63,6 +92,10 @@ export function collectHighlightRuns(root: Element): HighlightRun[] {
     }
 
     const color = classColor(el) ?? classColor(hl);
+    if (cur && colorOpen) {
+      cur.color = color;
+      colorOpen = false;
+    }
     // Farbwechsel ohne Text dazwischen = zwei direkt aufeinanderfolgende Markierungen.
     if (cur && color !== cur.color && !(pendingColor && color === null)) close();
 
@@ -86,8 +119,11 @@ export function collectHighlightRuns(root: Element): HighlightRun[] {
 
 /** DOM-Range über den sichtbaren Text einer Markierung. */
 export function rangeForRun(run: HighlightRun): Range {
-  const range = run.startNode.ownerDocument.createRange();
-  range.setStart(run.startNode, run.startOffset);
-  range.setEnd(run.endNode, run.endNode.data.length);
+  const { startNode, endNode } = run;
+  const range = (startNode.ownerDocument ?? (startNode as Document)).createRange();
+  if (startNode.nodeType === 3) range.setStart(startNode, run.startOffset);
+  else range.setStartBefore(startNode);
+  if (endNode.nodeType === 3) range.setEnd(endNode, (endNode as Text).data.length);
+  else range.setEndAfter(endNode);
   return range;
 }
