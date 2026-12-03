@@ -52,6 +52,31 @@ describe("Highlight-Erkennung im Live Preview", () => {
     expect(collectHighlightRuns(root).map((r) => r.text)).toEqual(["einszwei"]);
   });
 
+  describe("Marker-Widgets bei ausgeblendeten == (echtes Obsidian-DOM)", () => {
+    const W = `<img class="cm-widgetBuffer" aria-hidden="true"><span contenteditable="false"></span><img class="cm-widgetBuffer" aria-hidden="true">`;
+    const line = (inner: string) => `<div class="cm-line">${inner}</div>`;
+
+    it("trennt Markierungen in direkt aufeinanderfolgenden Zeilen", () => {
+      const root = dom(line(W + H("erster") + W) + line(W + H("direkt darunter") + W));
+      expect(collectHighlightRuns(root).map((r) => r.text)).toEqual(["erster", "direkt darunter"]);
+    });
+
+    it("trennt direkt aneinanderstoßende Markierungen in einer Zeile", () => {
+      const root = dom(line(W + H("a") + W + W + H("b") + W));
+      expect(collectHighlightRuns(root).map((r) => r.text)).toEqual(["a", "b"]);
+    });
+
+    it("eine Markierung über einen Zeilenumbruch bleibt ein Lauf", () => {
+      const root = dom(line(W + H("Zeile eins")) + line(H("Zeile zwei") + W));
+      expect(collectHighlightRuns(root).map((r) => r.text)).toEqual(["Zeile einsZeile zwei"]);
+    });
+
+    it("mehrere Textknoten in einer Markierung bleiben ein Lauf", () => {
+      const root = dom(line(W + H("fett", " cm-strong") + H(" Rest") + W));
+      expect(collectHighlightRuns(root).map((r) => r.text)).toEqual(["fett Rest"]);
+    });
+  });
+
   it("liefert nichts ohne Markierungen", () => {
     expect(collectHighlightRuns(dom(`<div class="cm-line">nur Text</div>`))).toEqual([]);
   });

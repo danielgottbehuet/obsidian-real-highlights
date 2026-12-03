@@ -42,6 +42,17 @@ const FORMATTING = "cm-formatting";
 const FORMATTING_HIGHLIGHT = "cm-formatting-highlight";
 const WIDGET = '[contenteditable="false"]';
 
+/**
+ * Beginnt dieses Highlight-Element eine neue Markierung? Bei ausgeblendeten `==`
+ * steht davor ein leeres Widget (`<span contenteditable="false">`, ggf. von
+ * `cm-widgetBuffer`-Bildern gerahmt); bei Fortsetzungszeilen fehlt es.
+ */
+function startsHighlight(hl: Element): boolean {
+  let prev = hl.previousElementSibling;
+  while (prev?.classList.contains("cm-widgetBuffer")) prev = prev.previousElementSibling;
+  return !!prev && prev.matches(WIDGET) && !prev.textContent;
+}
+
 export function collectHighlightRuns(root: Element, widgetInHighlight?: WidgetInHighlight): HighlightRun[] {
   const doc = root.ownerDocument;
   const walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
@@ -56,6 +67,8 @@ export function collectHighlightRuns(root: Element, widgetInHighlight?: WidgetIn
 
   /** Zeile (.cm-line) des zuletzt aufgenommenen Textknotens des aktuellen Laufs. */
   let lastLine: Element | null = null;
+  /** Zuletzt ausgewertetes Highlight-Element (mehrere Textknoten teilen sich eines). */
+  let lastHl: Element | null = null;
 
   const close = () => {
     if (cur && cur.text.length > 0) runs.push(cur);
@@ -99,6 +112,12 @@ export function collectHighlightRuns(root: Element, widgetInHighlight?: WidgetIn
       // Schließendes `==` beendet die Markierung, andere Formatierung (z. B. `**`) wird übersprungen.
       if (formatting.classList.contains(FORMATTING_HIGHLIGHT) && cur && cur.text.length > 0) close();
       continue;
+    }
+
+    // Direkt aufeinanderfolgende Markierungen: das Start-Widget der neuen trennt sie.
+    if (hl !== lastHl) {
+      lastHl = hl;
+      if (cur && cur.text.length > 0 && startsHighlight(hl)) close();
     }
 
     const color = classColor(el) ?? classColor(hl);
