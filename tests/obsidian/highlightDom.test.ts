@@ -39,6 +39,19 @@ describe("Highlight-Erkennung im Live Preview", () => {
     expect(runs[0].endNode.textContent).toBe(" Ende");
   });
 
+  it("trennt Markierungen, zwischen denen nur Leerzeilen liegen (ausgeblendete ==)", () => {
+    const L = (inner: string) => `<div class="cm-line">${inner}</div>`;
+    const blank = `<div class="cm-line"><br></div>`;
+    const root = dom(L(H("eins")) + blank + blank + blank + L(H("zwei")));
+    expect(collectHighlightRuns(root).map((r) => r.text)).toEqual(["eins", "zwei"]);
+  });
+
+  it("eine Markierung über direkt aufeinanderfolgende Zeilen bleibt ein Lauf", () => {
+    const L = (inner: string) => `<div class="cm-line">${inner}</div>`;
+    const root = dom(L(H("eins")) + L(H("zwei")));
+    expect(collectHighlightRuns(root).map((r) => r.text)).toEqual(["einszwei"]);
+  });
+
   it("liefert nichts ohne Markierungen", () => {
     expect(collectHighlightRuns(dom(`<div class="cm-line">nur Text</div>`))).toEqual([]);
   });

@@ -54,9 +54,13 @@ export function collectHighlightRuns(root: Element, widgetInHighlight?: WidgetIn
   /** Bereits vollständig übernommenes Widget; seine Textknoten werden übersprungen. */
   let widgetDone: Element | null = null;
 
+  /** Zeile (.cm-line) des zuletzt aufgenommenen Textknotens des aktuellen Laufs. */
+  let lastLine: Element | null = null;
+
   const close = () => {
     if (cur && cur.text.length > 0) runs.push(cur);
     cur = null;
+    lastLine = null;
     pendingColor = null;
     colorOpen = false;
   };
@@ -66,6 +70,11 @@ export function collectHighlightRuns(root: Element, widgetInHighlight?: WidgetIn
     const el = node.parentElement;
     if (!el) continue;
     if (widgetDone?.contains(node)) continue;
+    // Absatzgrenze: Liegt zwischen der letzten Zeile des Laufs und dieser eine
+    // weitere (hier zwangsläufig leere) Zeile, endet die Markierung. Bei
+    // ausgeblendeten `==` gibt es dafür sonst keinen Textknoten als Trenner.
+    const line = el.closest(".cm-line");
+    if (cur && lastLine && line && line !== lastLine && lastLine.nextElementSibling !== line) close();
     const hl = el.closest(`.${HIGHLIGHT}`);
     if (!hl || !root.contains(hl)) {
       const widget = widgetInHighlight ? el.closest<HTMLElement>(WIDGET) : null;
@@ -78,6 +87,7 @@ export function collectHighlightRuns(root: Element, widgetInHighlight?: WidgetIn
         }
         cur.text += widget.textContent ?? "";
         cur.endNode = widget;
+        if (line) lastLine = line;
         continue;
       }
       // Normaler Text beendet eine Markierung.
@@ -112,6 +122,7 @@ export function collectHighlightRuns(root: Element, widgetInHighlight?: WidgetIn
     }
     cur.text += node.data.slice(offset);
     cur.endNode = node;
+    if (line) lastLine = line;
   }
   close();
   return runs;
