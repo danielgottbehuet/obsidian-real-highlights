@@ -66,6 +66,11 @@ describe("Highlight-Erkennung im Live Preview", () => {
       expect(collectHighlightRuns(root).map((r) => r.text)).toEqual(["a", "b"]);
     });
 
+    it("teilt eine Markierung nicht an ausgeblendeten ** (leeres Widget vor fettem Text)", () => {
+      const root = dom(line(W + H("a ") + W + H("fett", " cm-strong") + W + H(" b") + W));
+      expect(collectHighlightRuns(root, undefined, () => false).map((r) => r.text)).toEqual(["a fett b"]);
+    });
+
     it("eine Markierung über einen Zeilenumbruch bleibt ein Lauf", () => {
       const root = dom(line(W + H("Zeile eins")) + line(H("Zeile zwei") + W));
       expect(collectHighlightRuns(root).map((r) => r.text)).toEqual(["Zeile einsZeile zwei"]);

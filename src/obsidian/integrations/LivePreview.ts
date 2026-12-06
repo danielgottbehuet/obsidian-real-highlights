@@ -104,6 +104,22 @@ function widgetInHighlight(view: EditorView, widget: HTMLElement): boolean {
   return syntaxTree(view.state).resolveInner(pos, 1).name.split("_").includes("highlight");
 }
 
+/**
+ * Steht an der Stelle des leeren Widgets ein `==` im Dokument? Nur dann beginnt
+ * dahinter eine neue Markierung (und nicht z. B. fetter Text mit ausgeblendetem `**`).
+ */
+function widgetIsHighlightMarkup(view: EditorView, widget: HTMLElement): boolean {
+  let pos: number;
+  try {
+    pos = view.posAtDOM(widget);
+  } catch {
+    return true;
+  }
+  const doc = view.state.doc;
+  const at = (from: number, to: number) => doc.sliceString(Math.max(0, from), Math.min(doc.length, to));
+  return at(pos, pos + 2) === "==" || at(pos - 2, pos) === "==";
+}
+
 export function buildMarkers(view: EditorView, ctx: LivePreviewContext): StrokeMarker[] {
   if (!ctx.config(view, null)) return [];
   const base = layerBase(view);
@@ -111,7 +127,11 @@ export function buildMarkers(view: EditorView, ctx: LivePreviewContext): StrokeM
   const seen = new Map<string, number>();
   const vid = viewId(view);
 
-  for (const run of collectHighlightRuns(view.contentDOM, (w) => widgetInHighlight(view, w))) {
+  for (const run of collectHighlightRuns(
+    view.contentDOM,
+    (w) => widgetInHighlight(view, w),
+    (w) => widgetIsHighlightMarkup(view, w),
+  )) {
     const config = ctx.config(view, run.color);
     if (!config) continue;
     const rects = Array.from(rangeForRun(run).getClientRects()).map((r) => ({

@@ -37,6 +37,13 @@ export interface HighlightRun {
 /** Entscheidet, ob ein Widget (contenteditable=false) innerhalb einer Markierung liegt. */
 export type WidgetInHighlight = (widget: HTMLElement) => boolean;
 
+/**
+ * Ist dieses leere Widget ein ausgeblendetes `==`? Obsidian ersetzt auch andere
+ * ausgeblendete Formatierungszeichen (z. B. `**` bei fettem Text in einer
+ * Markierung) durch ein leeres Widget; das darf die Markierung nicht teilen.
+ */
+export type WidgetIsMarkup = (widget: HTMLElement) => boolean;
+
 const HIGHLIGHT = "cm-highlight";
 const FORMATTING = "cm-formatting";
 const FORMATTING_HIGHLIGHT = "cm-formatting-highlight";
@@ -47,13 +54,18 @@ const WIDGET = '[contenteditable="false"]';
  * steht davor ein leeres Widget (`<span contenteditable="false">`, ggf. von
  * `cm-widgetBuffer`-Bildern gerahmt); bei Fortsetzungszeilen fehlt es.
  */
-function startsHighlight(hl: Element): boolean {
+function startsHighlight(hl: Element, isMarkup?: WidgetIsMarkup): boolean {
   let prev = hl.previousElementSibling;
   while (prev?.classList.contains("cm-widgetBuffer")) prev = prev.previousElementSibling;
-  return !!prev && prev.matches(WIDGET) && !prev.textContent;
+  if (!prev || !prev.matches(WIDGET) || prev.textContent) return false;
+  return isMarkup ? isMarkup(prev as HTMLElement) : true;
 }
 
-export function collectHighlightRuns(root: Element, widgetInHighlight?: WidgetInHighlight): HighlightRun[] {
+export function collectHighlightRuns(
+  root: Element,
+  widgetInHighlight?: WidgetInHighlight,
+  widgetIsMarkup?: WidgetIsMarkup,
+): HighlightRun[] {
   const doc = root.ownerDocument;
   const walker = doc.createTreeWalker(root, 4 /* NodeFilter.SHOW_TEXT */);
   const runs: HighlightRun[] = [];
@@ -117,7 +129,7 @@ export function collectHighlightRuns(root: Element, widgetInHighlight?: WidgetIn
     // Direkt aufeinanderfolgende Markierungen: das Start-Widget der neuen trennt sie.
     if (hl !== lastHl) {
       lastHl = hl;
-      if (cur && cur.text.length > 0 && startsHighlight(hl)) close();
+      if (cur && cur.text.length > 0 && startsHighlight(hl, widgetIsMarkup)) close();
     }
 
     const color = classColor(el) ?? classColor(hl);
