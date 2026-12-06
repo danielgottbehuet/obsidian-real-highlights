@@ -67,10 +67,10 @@ const rasterCache = new Map<string, string>();
  */
 export async function rasterizeSvg(doc: Document, svg: string, width: number, height: number): Promise<string | null> {
   try {
-    const img = doc.createElement("img");
+    const img = doc.createEl("img");
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
     await img.decode();
-    const canvas = doc.createElement("canvas");
+    const canvas = doc.createEl("canvas");
     canvas.width = Math.round(width * RASTER_SCALE);
     canvas.height = Math.round(height * RASTER_SCALE);
     const ctx = canvas.getContext("2d");
