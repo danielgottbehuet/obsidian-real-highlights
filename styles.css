@@ -28,9 +28,10 @@
 }
 
 /* Native Hintergrundfarbe ausblenden, solange Real Highlights zeichnet.
-   Nur auf dem Bildschirm: Beim PDF-Export misst Obsidian in einem Fenster mit
-   anderer Breite als die PDF-Seite, die Striche würden dort neben dem neu
-   umbrochenen Text liegen. Im Druck gilt daher Obsidians eigene Markierung. */
+   Nur auf dem Bildschirm: Die Strich-Ebenen messen Zeilenpositionen, beim
+   PDF-Export bricht der Text aber in einem Fenster anderer Breite neu um. Im
+   Druck zeichnet daher jedes <mark> seinen Strich als Hintergrundbild, das der
+   Browser pro Zeilenfragment selbst platziert (siehe @media print unten). */
 @media screen {
   body.real-highlights-reading .markdown-rendered mark {
     background-color: transparent;
@@ -50,6 +51,14 @@
   .real-highlights-layer,
   .real-highlights-cm-layer {
     display: none;
+  }
+
+  mark.real-highlights-print {
+    background: var(--real-highlights-print-bg) 0 0 / 100% 100% no-repeat;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }
 

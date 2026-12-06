@@ -10,14 +10,15 @@ import type { MarkdownPostProcessorContext } from "obsidian";
 import { MarkdownRenderChild } from "obsidian";
 import type { MarkerConfig } from "real-highlights/engine";
 import type { HighlightColor } from "../core/highlightColors";
-import { markColor } from "../core/highlightColors";
+import { markColor, seedText } from "../core/highlightColors";
+import { applyPrintBackground } from "../core/printBackground";
 import type { RenderCache } from "real-highlights";
 import { LAYER_CLASS, ROOT_CLASS, clearLayer, nextInstanceId, renderMarks, wrapColorEmoji } from "../core/markLayer";
 
 export interface ReadingModeHost {
   cache: RenderCache;
   /** null = Reading Mode deaktiviert. */
-  readingConfig(color: HighlightColor | null): MarkerConfig | null;
+  readingConfig(color: HighlightColor | null, theme?: "light" | "dark"): MarkerConfig | null;
   sections: Set<MarkerSection>;
 }
 
@@ -94,9 +95,24 @@ export class MarkerSection extends MarkdownRenderChild {
   }
 }
 
+/** Druck/PDF: Hintergrundbild je Markierung, immer im hellen Theme (Papier). */
+async function applyPrintBackgrounds(el: HTMLElement, host: ReadingModeHost): Promise<void> {
+  const base = host.readingConfig(null, "light");
+  if (!base) return;
+  const marks = Array.from(el.querySelectorAll<HTMLElement>("mark"));
+  await Promise.all(
+    marks.map((m) => {
+      const config = host.readingConfig(markColor(m), "light") ?? base;
+      return applyPrintBackground(m, host.cache, config, seedText(m.textContent ?? ""), "rmp");
+    }),
+  );
+}
+
 export function createPostProcessor(host: ReadingModeHost) {
-  return (el: HTMLElement, ctx: MarkdownPostProcessorContext): void => {
+  // Asynchron: Obsidian wartet beim PDF-Export, bis die gerasterten Striche fertig sind.
+  return async (el: HTMLElement, ctx: MarkdownPostProcessorContext): Promise<void> => {
     if (!el.querySelector("mark")) return;
     ctx.addChild(new MarkerSection(el, host));
+    await applyPrintBackgrounds(el, host);
   };
 }

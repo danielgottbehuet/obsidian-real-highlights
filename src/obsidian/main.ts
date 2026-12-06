@@ -78,9 +78,9 @@ export default class RealHighlightsPlugin extends Plugin implements ReadingModeH
     this.refresh();
   }
 
-  readingConfig(color: HighlightColor | null): MarkerConfig | null {
+  readingConfig(color: HighlightColor | null, theme: "light" | "dark" = currentTheme()): MarkerConfig | null {
     const s = this.settings;
-    return s.readingMode ? settingsToConfig(s, currentTheme(), color) : null;
+    return s.readingMode ? settingsToConfig(s, theme, color) : null;
   }
 
   private livePreviewConfig(view: EditorView, color: HighlightColor | null): MarkerConfig | null {
