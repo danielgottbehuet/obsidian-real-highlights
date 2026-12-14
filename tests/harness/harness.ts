@@ -11,14 +11,18 @@ import { Decoration, type DecorationSet, EditorView, ViewPlugin, type ViewUpdate
 import "../../styles.css";
 import { RenderCache } from "real-highlights";
 import { renderMarks } from "../../src/obsidian/core/markLayer";
-import { DEFAULT_SETTINGS, currentTheme, settingsToConfig } from "../../src/obsidian/core/pluginConfig";
+import { currentTheme, presetSettingValues, sanitizeSettings, settingsToConfig } from "../../src/obsidian/core/pluginConfig";
 import { leadingColorEmoji, markColor } from "../../src/obsidian/core/highlightColors";
 import { livePreviewExtension, refreshMarkersEffect } from "../../src/obsidian/integrations/LivePreview";
 
 const cache = new RenderCache(500);
 let enabled = true;
+// Preset per URL wählbar, z. B. ?preset=underline
+const presetParam = new URLSearchParams(location.search).get("preset");
+const settings = sanitizeSettings({ preset: presetParam });
+Object.assign(settings, presetSettingValues(settings.preset));
 const config = (color: Parameters<typeof settingsToConfig>[2] = null) =>
-  enabled ? settingsToConfig(DEFAULT_SETTINGS, currentTheme(), color) : null;
+  enabled ? settingsToConfig(settings, currentTheme(), color) : null;
 
 const hlDeco = (color: string | null) =>
   Decoration.mark({ class: color ? `cm-highlight cm-highlight-${color}` : "cm-highlight" });
@@ -99,7 +103,7 @@ function renderReading() {
   const marks = cfg ? Array.from(reading.querySelectorAll<HTMLElement>("mark")) : [];
   renderMarks(reading, marks, {
     cache,
-    config: (m) => config(markColor(m)) ?? settingsToConfig(DEFAULT_SETTINGS, "light"),
+    config: (m) => config(markColor(m)) ?? settingsToConfig(settings, "light"),
     idPrefix: "rmh",
   });
 }

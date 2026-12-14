@@ -1,17 +1,18 @@
 import type { App, SettingDefinitionItem } from "obsidian";
 import { PluginSettingTab } from "obsidian";
-import type { BlendMode, PresetId } from "real-highlights/engine";
-import { MARKER_COLORS, MARKER_PRESETS } from "real-highlights/engine";
+import type { BlendMode } from "real-highlights/engine";
+import { MARKER_COLORS } from "real-highlights/engine";
 import type { HighlightColor } from "./core/highlightColors";
 import { DEFAULT_PALETTE, HIGHLIGHT_COLORS, HIGHLIGHT_EMOJI, isHighlightColor, markColor } from "./core/highlightColors";
 import type { MessageKey } from "./core/i18n";
 import { appendMarkedText } from "./core/markup";
 import { nextInstanceId, renderMarks } from "./core/markLayer";
-import type { RealHighlightsSettings } from "./core/pluginConfig";
+import type { PluginPresetId, RealHighlightsSettings } from "./core/pluginConfig";
 import {
   DEFAULT_SETTINGS,
   anyModeActive,
   currentTheme,
+  PLUGIN_PRESETS,
   presetSettingValues,
   settingsToConfig,
 } from "./core/pluginConfig";
@@ -99,7 +100,7 @@ export class RealHighlightsSettingTab extends PluginSettingTab {
             control: {
               type: "dropdown",
               key: "preset",
-              options: Object.fromEntries(MARKER_PRESETS.map((p) => [p.id, p.name])),
+              options: Object.fromEntries(PLUGIN_PRESETS.map((p) => [p.id, p.name])),
             },
           },
           {
@@ -210,7 +211,7 @@ export class RealHighlightsSettingTab extends PluginSettingTab {
     const s = this.plugin.settings;
     if (key === "preset") {
       // Ein Preset setzt auch die von ihm abhängigen Regler -> Seite neu aufbauen.
-      const preset = value as PresetId;
+      const preset = value as PluginPresetId;
       return this.apply({ preset, ...presetSettingValues(preset) }, true);
     }
     if (key === COLOR_CHOICE) {
