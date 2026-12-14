@@ -20,7 +20,7 @@ Turn your Obsidian `==highlights==` into realistic highlighter pen strokes – w
 - **Highlight colors.** Supports Obsidian's colored highlights (`==🔴text==`, `==🟠text==`, `==🟡text==`, `==🟢text==`, `==🔵text==`, `==🟣text==`) with a highlighter-style pen color for each.
 - **Reading view and Live Preview.** Strokes are drawn behind the text; cursor, selection and line heights are untouched. Source mode stays unchanged.
 - **Light and dark mode.** Ink-like blending on light themes, readable strokes on dark themes.
-- **Five presets:** Classic, Pastel, Dry Marker, Quick Stroke and Heavy Ink.
+- **Six presets:** Classic, Pastel, Dry Marker, Quick Stroke, Heavy Ink and Underline (a straight, square stroke along the bottom of the text).
 - **English and German** interface, following Obsidian's language.
 
 ## Usage
