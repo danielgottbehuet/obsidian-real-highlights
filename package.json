@@ -33,6 +33,6 @@
   },
   "license": "MIT",
   "dependencies": {
-    "real-highlights": "0.1.1"
+    "real-highlights": "0.2.0"
   }
 }

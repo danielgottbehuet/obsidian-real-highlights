@@ -2,63 +2,10 @@
  * Plugin-Einstellungen und deren Abbildung auf die Engine-Konfiguration.
  * Bewusst ohne Abhängigkeit zu "obsidian", damit testbar.
  */
-import type { BlendMode, MarkerConfig, MarkerPreset, PresetId, Theme } from "real-highlights/engine";
-import {
-  DEFAULT_CONFIG,
-  MARKER_PRESETS,
-  adaptConfigForTheme,
-  clamp,
-  normalizeConfig,
-  normalizeColor,
-} from "real-highlights/engine";
+import type { BlendMode, MarkerConfig, PresetId, Theme } from "real-highlights/engine";
+import { MARKER_PRESETS, adaptConfigForTheme, clamp, normalizeColor, presetConfig } from "real-highlights/engine";
 import type { HighlightColor } from "./highlightColors";
 import { DEFAULT_PALETTE, HIGHLIGHT_COLORS } from "./highlightColors";
-
-/** Presets der Engine plus plugin-eigene Presets. */
-export type PluginPresetId = PresetId | "underline";
-
-export interface PluginPreset extends Omit<MarkerPreset, "id"> {
-  id: PluginPresetId;
-}
-
-/**
- * Plugin-eigene Presets (noch nicht in der Engine).
- *
- * Underline: gerader, eckiger Strich im unteren Textbereich, der unten
- * herausragt. Annäherung: Die Engine klemmt verticalOffset auf max. 0.3, die
- * Strichmitte liegt daher bei 80 % statt auf der Textunterkante.
- */
-const PLUGIN_ONLY_PRESETS: PluginPreset[] = [
-  {
-    id: "underline",
-    name: "Underline",
-    description: "Gerader, eckiger Strich im unteren Textbereich, ragt unten heraus.",
-    config: {
-      strokeHeight: 0.5,
-      verticalOffset: 0.3,
-      tipAngle: 0,
-      roughness: 0.08,
-      verticalDrift: 0.04,
-      pressureVariation: 0.15,
-      overshoot: 0.06,
-      fiberIntensity: 0.25,
-      startInk: 0.2,
-      endInk: 0.25,
-    },
-  },
-];
-
-export const PLUGIN_PRESETS: PluginPreset[] = [...MARKER_PRESETS, ...PLUGIN_ONLY_PRESETS];
-
-export function isPluginPresetId(id: unknown): id is PluginPresetId {
-  return PLUGIN_PRESETS.some((p) => p.id === id);
-}
-
-/** Vollständige Konfiguration eines (Engine- oder Plugin-)Presets, optional mit anderer Farbe. */
-export function pluginPresetConfig(id: PluginPresetId, color?: string): MarkerConfig {
-  const preset = PLUGIN_PRESETS.find((p) => p.id === id) ?? PLUGIN_PRESETS[0];
-  return normalizeConfig({ ...DEFAULT_CONFIG, ...preset.config, ...(color ? { color } : {}) });
-}
 
 export interface RealHighlightsSettings {
   /** Realistische Striche im Reading Mode. */
@@ -66,7 +13,7 @@ export interface RealHighlightsSettings {
   /** Realistische Striche im Live Preview (der Source Mode bleibt immer unverändert). */
   livePreview: boolean;
 
-  preset: PluginPresetId;
+  preset: PresetId;
   /** Farbe für ==Markierungen== ohne Farbangabe. */
   color: string;
   /** Markerfarben für die farbigen Obsidian-Highlights (==🔴Text== usw.). */
@@ -86,11 +33,11 @@ export interface RealHighlightsSettings {
   darkOpacity: number;
 }
 
-export function presetSettingValues(preset: PluginPresetId): Pick<
+export function presetSettingValues(preset: PresetId): Pick<
   RealHighlightsSettings,
   "opacity" | "strokeHeight" | "roughness" | "fiberIntensity" | "inkIntensity"
 > {
-  const cfg = pluginPresetConfig(preset);
+  const cfg = presetConfig(preset);
   return {
     opacity: cfg.opacity,
     strokeHeight: cfg.strokeHeight,
@@ -121,7 +68,7 @@ export function sanitizeSettings(raw: unknown): RealHighlightsSettings {
   const num = (v: unknown, d: number, min: number, max: number) =>
     typeof v === "number" && Number.isFinite(v) ? clamp(v, min, max) : d;
   const blend = (v: unknown, d: BlendMode) => (BLEND_MODES.includes(v as BlendMode) ? (v as BlendMode) : d);
-  const preset = isPluginPresetId(s.preset) ? s.preset : DEFAULT_SETTINGS.preset;
+  const preset = MARKER_PRESETS.some((p) => p.id === s.preset) ? (s.preset as PresetId) : DEFAULT_SETTINGS.preset;
   const presetDefaults = presetSettingValues(preset);
   return {
     // Migration: Der frühere globale Schalter "enabled: false" schaltete beide Modi ab.
@@ -158,7 +105,7 @@ export function settingsToConfig(
   highlightColor: HighlightColor | null = null,
 ): MarkerConfig {
   const color = highlightColor ? s.palette[highlightColor] : s.color;
-  const base = pluginPresetConfig(s.preset, color);
+  const base = presetConfig(s.preset, color);
   const cfg: MarkerConfig = {
     ...base,
     opacity: s.opacity,

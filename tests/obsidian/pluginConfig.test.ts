@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { presetConfig } from "real-highlights/engine";
 import {
   DEFAULT_SETTINGS,
-  PLUGIN_PRESETS,
   presetSettingValues,
   sanitizeSettings,
   settingsToConfig,
@@ -43,14 +42,13 @@ describe("Plugin-Einstellungen", () => {
     expect(cfg.inkGrain).toBe(heavy.inkGrain);
   });
 
-  it("plugin-eigenes Underline-Preset: gerade, eckig, nach unten versetzt", () => {
+  it("Underline-Preset der Engine: gerade, eckig, Mitte auf der Textunterkante", () => {
     const s = sanitizeSettings({ preset: "underline", ...presetSettingValues("underline") });
     expect(s.preset).toBe("underline");
     const cfg = settingsToConfig(s, "light");
     expect(cfg.tipAngle).toBe(0);
-    expect(cfg.verticalOffset).toBe(0.3);
-    expect(cfg.strokeHeight).toBe(0.5);
-    expect(PLUGIN_PRESETS.map((p) => p.id)).toContain("underline");
+    expect(cfg.verticalOffset).toBe(0.5);
+    expect(cfg.strokeHeight).toBe(0.66);
   });
 
   it("Migration: früheres enabled:false schaltet beide Modi ab", () => {
