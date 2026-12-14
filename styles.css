@@ -60,6 +60,12 @@
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
+
+  /* Strich ragt über die Textbox hinaus (z. B. Underline): Malfläche erweitern, ohne das Layout zu verschieben. */
+  mark.real-highlights-print.real-highlights-print-overhang {
+    padding-top: var(--real-highlights-print-pad-top, 0);
+    padding-bottom: var(--real-highlights-print-pad-bottom, 0);
+  }
 }
 
 /* Vorschau in den Einstellungen: Kasten mit gedämpfter Erklärung darunter */

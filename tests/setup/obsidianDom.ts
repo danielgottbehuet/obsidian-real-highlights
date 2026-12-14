@@ -67,6 +67,15 @@ export function installObsidianDomHelpers(win: Window & typeof globalThis = wind
     return this instanceof type;
   };
 
+  // Obsidian stellt createEl auch am Document bereit (z. B. doc.createEl("canvas")).
+  (win.Document.prototype as unknown as Record<string, unknown>).createEl = function (
+    this: Document,
+    tag: string,
+    info?: ElInfo | string,
+  ) {
+    return applyInfo(this.createElement(tag), info);
+  };
+
   const g = win as unknown as Record<string, unknown>;
   g.createEl = (tag: string, info?: ElInfo | string) => createEl.call(undefined, tag, info);
   g.createDiv = (info?: ElInfo | string) => createEl.call(undefined, "div", info);
