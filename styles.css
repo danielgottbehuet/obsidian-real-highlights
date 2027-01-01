@@ -16,6 +16,16 @@
   user-select: none;
 }
 
+/* Obsidian gibt dem ersten Kind eines Callouts einen oberen Abstand. Er darf nicht
+   die Ebene verschieben, sondern gehört dem ersten Inhaltselement dahinter. */
+.callout-content > .real-highlights-layer {
+  margin: 0;
+}
+
+.callout-content > .real-highlights-layer:first-child + * {
+  margin-block-start: var(--size-4-2);
+}
+
 .real-highlights-layer > div,
 .real-highlights-cm-layer > .real-highlights-stroke {
   position: absolute;
